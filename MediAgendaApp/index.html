@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediAgenda - Gestor de Citas Médicas</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="app-container">
+    <!-- Vista de Login (RF-01) -->
+    <section id="login-section" class="card auth-card">
+      <h1>MediAgenda</h1>
+      <p class="subtitle">Sistema Web de Gestión de Citas y Consultas Médicas</p>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-username">Usuario</label>
+          <input type="text" id="login-username" placeholder="Ej. recepcion" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Contraseña</label>
+          <input type="password" id="login-password" placeholder="Ej. medi123" />
+        </div>
+        <button type="submit" id="btn-login" class="btn btn-primary">Iniciar sesión</button>
+        <p id="login-message" class="feedback-msg" aria-live="polite"></p>
+      </form>
+      <small class="hint">Credenciales de prueba: <strong>recepcion</strong> / <strong>medi123</strong></small>
+    </section>
+
+    <!-- Vista Principal (Visible tras iniciar sesión) -->
+    <section id="dashboard-section" class="hidden">
+      <header class="topbar">
+        <div>
+          <h2>MediAgenda — Panel de Recepción</h2>
+          <span id="session-user-badge" class="badge"></span>
+        </div>
+        <button type="button" id="btn-logout" class="btn btn-secondary">Cerrar sesión</button>
+      </header>
+
+      <p id="global-feedback" class="feedback-msg" aria-live="polite"></p>
+
+      <!-- Indicadores Resumen (RF-10) -->
+      <section id="summary-cards" class="summary-grid">
+        <div class="stat-card">
+          <span>Programadas</span>
+          <strong id="count-programada">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Confirmadas</span>
+          <strong id="count-confirmada">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Atendidas</span>
+          <strong id="count-atendida">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Canceladas</span>
+          <strong id="count-cancelada">0</strong>
+        </div>
+      </section>
+
+      <!-- Módulo 1: Pacientes (RF-02, RF-03, RF-04) -->
+      <section class="card">
+        <h3>Gestión de Pacientes</h3>
+        <form id="patient-form" class="grid-form">
+          <input type="hidden" id="patient-edit-id" />
+          <div class="form-group">
+            <label for="patient-name">Nombre completo *</label>
+            <input type="text" id="patient-name" placeholder="Nombre y apellido" />
+          </div>
+          <div class="form-group">
+            <label for="patient-doc">Identificación / Cédula *</label>
+            <input type="text" id="patient-doc" placeholder="001-1234567-8" />
+          </div>
+          <div class="form-group">
+            <label for="patient-phone">Teléfono *</label>
+            <input type="text" id="patient-phone" placeholder="809-555-0101" />
+          </div>
+          <div class="form-group">
+            <label for="patient-email">Correo electrónico *</label>
+            <input type="email" id="patient-email" placeholder="paciente@correo.com" />
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="btn-save-patient" class="btn btn-primary">Guardar paciente</button>
+            <button type="button" id="btn-cancel-edit-patient" class="btn btn-secondary hidden">Cancelar edición</button>
+          </div>
+        </form>
+
+        <div class="toolbar">
+          <label for="patient-search">Buscar paciente (nombre o identificación):</label>
+          <input type="text" id="patient-search" placeholder="Escriba para filtrar..." />
+        </div>
+
+        <div class="table-wrap">
+          <table id="patients-table">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Identificación</th>
+                <th>Teléfono</th>
+                <th>Correo</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="patients-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Módulo 2: Catálogo Médico (RF-05) -->
+      <section class="card">
+        <h3>Catálogo de Médicos y Especialidades</h3>
+        <div class="table-wrap">
+          <table id="doctors-table">
+            <thead>
+              <tr>
+                <th>Médico</th>
+                <th>Especialidad</th>
+                <th>Horario de atención</th>
+              </tr>
+            </thead>
+            <tbody id="doctors-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Módulo 3: Agendamiento y Control de Citas (RF-06 a RF-09) -->
+      <section class="card">
+        <h3>Agendamiento y Control de Citas</h3>
+        <form id="appointment-form" class="grid-form">
+          <div class="form-group">
+            <label for="appt-patient">Paciente *</label>
+            <select id="appt-patient"></select>
+          </div>
+          <div class="form-group">
+            <label for="appt-doctor">Médico *</label>
+            <select id="appt-doctor"></select>
+          </div>
+          <div class="form-group">
+            <label for="appt-date">Fecha *</label>
+            <input type="date" id="appt-date" />
+          </div>
+          <div class="form-group">
+            <label for="appt-time">Hora *</label>
+            <input type="time" id="appt-time" />
+          </div>
+          <div class="form-group full-span">
+            <label for="appt-reason">Motivo de consulta *</label>
+            <input type="text" id="appt-reason" placeholder="Ej. Chequeo general o seguimiento" />
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="btn-create-appt" class="btn btn-primary">Agendar cita</button>
+          </div>
+        </form>
+
+        <!-- Filtros de Agenda (RF-08) -->
+        <div id="appointment-filters" class="filters-bar">
+          <div class="form-group">
+            <label for="filter-date">Filtrar por fecha</label>
+            <input type="date" id="filter-date" />
+          </div>
+          <div class="form-group">
+            <label for="filter-doctor">Filtrar por médico</label>
+            <select id="filter-doctor">
+              <option value="">Todos los médicos</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filter-patient">Filtrar por paciente</label>
+            <input type="text" id="filter-patient" placeholder="Nombre del paciente" />
+          </div>
+          <div class="form-group">
+            <label for="filter-status">Filtrar por estado</label>
+            <select id="filter-status">
+              <option value="">Todos los estados</option>
+              <option value="Programada">Programada</option>
+              <option value="Confirmada">Confirmada</option>
+              <option value="Atendida">Atendida</option>
+              <option value="Cancelada">Cancelada</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button type="button" id="btn-clear-filters" class="btn btn-secondary">Limpiar filtros</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="appointments-table">
+            <thead>
+              <tr>
+                <th>Paciente</th>
+                <th>Médico</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Motivo</th>
+                <th>Estado</th>
+                <th>Reprogramar / Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="appointments-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
